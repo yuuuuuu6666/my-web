@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>岗位详情</title>
+    <style>
+        :root { --primary-color: #0066FF; --price-color: #FF4D4F; }
+        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; background: #fff; margin: 0; padding-bottom: 90px; color: #333; }
+        
+        /* 顶部导航 */
+        .detail-header { position: sticky; top: 0; background: #fff; padding: 15px; border-bottom: 1px solid #eee; display: flex; align-items: center; z-index: 100; }
+        .back-btn { font-size: 24px; padding-right: 15px; cursor: pointer; text-decoration: none; color: #333; }
+        .detail-title { font-size: 16px; font-weight: bold; flex: 1; text-align: center; margin-right: 24px; }
+
+        .content { padding: 20px; }
+        .salary-box { border-bottom: 1px solid #f0f0f0; padding-bottom: 20px; margin-bottom: 20px; }
+        .price { color: var(--price-color); font-size: 28px; font-weight: 800; margin-bottom: 5px; }
+        .company { font-size: 20px; font-weight: bold; margin-bottom: 10px; line-height: 1.4; }
+        
+        /* 标签样式 */
+        .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+        .detail-tag { font-size: 12px; padding: 4px 10px; border-radius: 4px; background: #F5F7FA; color: #666; }
+        .detail-tag.blue { background: #E6F7FF; color: #0066FF; }
+
+        .grid-box { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; background: #FAFAFA; padding: 15px; border-radius: 8px; margin-bottom: 25px; margin-top: 10px; }
+        .grid-item span:first-child { font-size: 12px; color: #999; display: block; margin-bottom: 4px; }
+        .grid-item span:last-child { font-size: 14px; font-weight: 600; }
+
+        .section-title { font-size: 16px; font-weight: bold; margin-bottom: 12px; border-left: 4px solid var(--primary-color); padding-left: 10px; margin-top: 30px; }
+        .desc-text { font-size: 15px; line-height: 1.8; color: #444; white-space: pre-wrap; }
+
+        /* --- 底部双按钮设计 (核心修改) --- */
+        .footer { 
+            position: fixed; bottom: 0; left: 0; width: 100%; 
+            padding: 12px 15px; 
+            background: #fff; border-top: 1px solid #eee; 
+            box-shadow: 0 -4px 15px rgba(0,0,0,0.05); 
+            display: flex; gap: 10px; align-items: center; z-index: 999;
+            /* 适配 iPhone 底部安全区 */
+            padding-bottom: calc(12px + env(safe-area-inset-bottom));
+        }
+
+        /* 左侧电话按钮 */
+        .btn-call { 
+            flex: 1; /* 占比小一点 */
+            height: 44px;
+            background: #F0F7FF; color: #0066FF; 
+            border-radius: 8px; 
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 14px; font-weight: 600;
+            border: 1px solid #dbeafe;
+        }
+        
+        /* 右侧报名按钮 (重点突出) */
+        .btn-apply { 
+            flex: 2; /* 占比大一点 */
+            height: 44px;
+            background: linear-gradient(135deg, #0066FF 0%, #0047B3 100%); 
+            color: white; 
+            border-radius: 8px; 
+            display: flex; align-items: center; justify-content: center;
+            text-decoration: none; font-size: 16px; font-weight: bold; letter-spacing: 1px;
+            box-shadow: 0 4px 12px rgba(0,102,255,0.3); /* 漂亮的蓝色投影 */
+            transition: transform 0.1s;
+        }
+        .btn-apply:active { transform: scale(0.98); }
+
+    </style>
+</head>
+<body>
+
+    <div class="detail-header">
+        <a href="index.html" class="back-btn">❮</a>
+        <div class="detail-title">岗位详情</div>
+        <div style="width: 24px;"></div>
+    </div>
+
+    <div class="content">
+        <div class="salary-box">
+            <div class="price" id="d-salary"></div>
+            <div class="company" id="d-title"></div>
+            <div class="tag-row" id="d-tags"></div>
+        </div>
+
+        <div class="grid-box">
+            <div class="grid-item"><span>工作地点</span><span id="d-location"></span></div>
+            <div class="grid-item"><span>性别年龄</span><span id="d-require"></span></div>
+            <div class="grid-item"><span>工作时间</span><span id="d-time"></span></div>
+            <div class="grid-item"><span>结算方式</span><span id="d-settle"></span></div>
+        </div>
+
+        <div class="section-title">岗位详细介绍</div>
+        <div class="desc-text" id="d-desc"></div>
+    </div>
+
+    <div class="footer">
+        <a href="contact.html" class="btn-call">
+            👤 联系方式
+        </a>
+        <a href="https://bs1tetw2.jsjform.com/f/yokb6L" class="btn-apply">
+            📝 立即报名
+        </a>
+    </div>
+
+    <script src="data.js"></script>
+    <script>
+        // 获取 URL 里的 ID
+        const params = new URLSearchParams(window.location.search);
+        const id = parseInt(params.get('id'));
+
+        // 在 data.js 里找到对应的岗位
+        const job = jobData.find(j => j.id === id);
+
+        if (job) {
+            document.title = job.title; 
+            document.getElementById('d-salary').innerText = job.salary;
+            document.getElementById('d-title').innerText = job.title;
+            document.getElementById('d-location').innerText = job.location;
+            document.getElementById('d-require').innerText = `${job.gender} | ${job.age}`;
+            document.getElementById('d-time').innerText = job.workTime;
+            document.getElementById('d-settle').innerText = job.settlement;
+            document.getElementById('d-desc').innerText = job.desc;
+            
+            // 渲染标签
+            const tagsHtml = job.tags.map(tag => 
+                `<span class="detail-tag ${tag.includes('吃住')||tag.includes('长白')?'blue':''}">${tag}</span>`
+            ).join('');
+            document.getElementById('d-tags').innerHTML = tagsHtml;
+
+        } else {
+            document.body.innerHTML = "<h3 style='text-align:center;margin-top:50px;'>未找到该岗位信息</h3>";
+        }
+    </script>
+</body>
+</html>
